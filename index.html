@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trombinoscope</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--c:#D8373D;--sur:#fff;--a:#1C2534;--sura:#fff;--fond:#F8F4F2;--texte:#1C2534;--doux:#5E6573;--bord:#E6DAD7}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.4 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.large{max-width:1240px;margin:auto;padding-inline:20px}
+header{background:var(--c);color:var(--sur);border-bottom:5px solid var(--a);padding:22px 0 54px}
+h1{margin:0;font:400 clamp(1.55rem,4.5vw,2.8rem)/1.1 "Saira Stencil One","Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+.marque{display:flex;align-items:center;gap:22px}
+.logo{width:clamp(84px,12vw,130px);height:auto;flex:none}
+header p{margin:8px 0 0;font-size:1.05rem}
+.outils{position:sticky;top:0;z-index:2;margin-top:-34px;padding-block:8px}
+.barre{background:#fff;border:1px solid var(--bord);border-radius:16px;box-shadow:0 6px 22px #0f172a1c;padding:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.champ{position:relative;flex:1 1 280px}
+.champ svg{position:absolute;left:14px;top:14px;width:20px;height:20px;color:var(--doux);pointer-events:none}
+input{width:100%;height:48px;font:inherit;color:inherit;border:1px solid var(--bord);border-radius:10px;padding:0 14px;background:var(--fond)}
+.champ input{padding:0 48px 0 44px}
+input::-webkit-search-cancel-button{display:none}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.vider{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--doux);cursor:pointer;border-radius:10px}
+.filtres{display:flex;gap:6px;flex-wrap:wrap}
+.filtres button,.principal{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--bord);background:#fff;color:var(--texte);cursor:pointer}
+.filtres button[aria-pressed=true],.principal{background:var(--c);color:var(--sur);border-color:var(--c)}
+#etat{color:var(--doux);margin:14px 0}
+.grille{list-style:none;margin:0;padding:0 0 40px;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}
+.carte{background:#fff;border:1px solid var(--bord);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.photo{aspect-ratio:4/5;background:#F0E8E6;display:grid;place-items:center;font-size:2.4rem;font-weight:700;color:var(--doux);overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.infos{padding:12px 14px 14px;overflow-wrap:anywhere}
+.nom{display:block;font-weight:700;line-height:1.2}
+.prenom{display:block}
+.cat{display:block;margin-top:6px;font-size:.86rem;color:var(--doux)}
+.boite{max-width:420px;margin:50px auto;background:#fff;border:1px solid var(--bord);border-radius:16px;padding:26px}
+.boite label{display:block;font-weight:600;margin-bottom:8px}
+.boite .principal{width:100%;margin-top:12px}
+.alerte{color:#a61b1b;margin:10px 0 0}
+/* Filtre de catégorisation */
+.filtres2{flex:1 1 100%;align-items:center}
+#categorisation{font:inherit;color:inherit;height:44px;padding:0 10px;border:1px solid var(--bord);border-radius:10px;background:#fff;cursor:pointer}
+#pdf{margin-left:auto}
+#pdf:disabled{opacity:.65;cursor:default}
+/* Demande du code */
+#acces .boite{margin:0;border:0;max-width:none}
+#accesTexte{margin:0 0 18px;font-size:1.1rem;font-weight:600}
+.annuler{width:100%;min-height:44px;margin-top:6px;border:0;background:none;font:inherit;color:var(--doux);cursor:pointer}
+/* Fiche d'un joueur */
+.carte{position:relative}
+.ouvrir{position:absolute;inset:0;width:100%;border:0;background:none;border-radius:14px;cursor:pointer}
+.ouvrir:focus-visible{outline-offset:-3px}
+.carte:hover{border-color:var(--c)}
+dialog{width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:0;border:0;border-radius:18px;color:var(--texte);background:#fff;overflow:auto}
+dialog::backdrop{background:#1c2534a6}
+.tete{background:var(--c);color:var(--sur);padding:20px 64px 20px 20px;display:flex;gap:18px;align-items:center}
+.tete .photo{width:104px;flex:none;border-radius:10px;color:var(--doux)}
+.tete h2{margin:0;font-size:1.35rem;line-height:1.2;overflow-wrap:anywhere}
+.fermer{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--sur);font-size:28px;cursor:pointer}
+.fermer:focus-visible{outline-color:var(--sur)}
+dl{margin:0;padding:8px 20px 20px}
+dl div{padding:11px 0;border-bottom:1px solid var(--bord)}
+dl div:last-child{border:0}
+dt{font-size:.86rem;color:var(--doux)}
+dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
+dd a{color:inherit;display:inline-block;padding:4px 0;margin-right:16px}
+#ficheEtat{padding:20px;margin:0}
+@media(max-width:560px){.large{padding-inline:14px}.grille{grid-template-columns:repeat(2,1fr);gap:12px}.filtres{width:100%}.filtres button{flex:1;padding:0 8px}}
+@media(max-width:560px){#categorisation{flex:1 1 100%}#genres{flex:1 1 55%;width:auto}#pdf{flex:1 1 35%;margin:0}}
+@media print{.outils,#etat{display:none}header{padding:0 0 10px;background:none;color:#000}.grille{grid-template-columns:repeat(5,1fr);gap:8px}.carte{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="large marque"><img class="logo" alt="Logo du Carreau de Marsannay" src="data:image/png;base64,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"><div><h1 id="titre">Trombinoscope</h1><p id="sous"></p></div></div></header>
+<div class="outils large" id="outils" hidden>
+  <div class="barre">
+    <div class="champ">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="q" type="search" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur par nom ou prénom" autocomplete="off">
+      <button class="vider" id="vider" type="button" aria-label="Effacer la recherche" hidden>×</button>
+    </div>
+    <div class="filtres" id="filtres" role="group" aria-label="Filtrer par catégorie"></div>
+    <div class="filtres filtres2" id="filtres2" role="group" aria-label="Autres filtres" hidden>
+      <select id="categorisation" aria-label="Filtrer par catégorisation"></select>
+      <div class="filtres" id="genres" role="group" aria-label="Filtrer par genre">
+        <button type="button" data-genre="M" aria-pressed="false">Masculin</button>
+        <button type="button" data-genre="F" aria-pressed="false">Féminin</button>
+      </div>
+      <button type="button" id="pdf">Extraction PDF</button>
+    </div>
+    <p class="alerte" id="pdfErreur" role="alert" hidden>Le PDF n'a pas pu être créé. Vérifiez votre connexion et réessayez.</p>
+  </div>
+</div>
+<main class="large">
+  <p id="etat" role="status">Chargement…</p>
+  <ul class="grille" id="grille"></ul>
+</main>
+<dialog id="acces" aria-labelledby="accesTexte">
+  <form class="boite" id="verrou">
+    <p id="accesTexte">Merci de saisir le code donné par le club afin d'accéder aux informations des joueurs</p>
+    <label for="code">Code d'accès du club</label>
+    <input id="code" type="password" autocomplete="off" required>
+    <button class="principal" id="entrer">Entrer</button>
+    <button class="annuler" id="annuler" type="button">Annuler</button>
+    <p class="alerte" id="faux" role="alert" hidden></p>
+  </form>
+</dialog>
+<dialog id="fiche" aria-labelledby="ficheNom">
+  <div class="tete"><div class="photo" id="fichePhoto" aria-hidden="true"></div><h2 id="ficheNom"></h2></div>
+  <button class="fermer" id="fermer" type="button" aria-label="Fermer la fiche">×</button>
+  <p id="ficheEtat" role="status"></p>
+  <dl id="ficheInfos"></dl>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const simple = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// Lien du script Google (Déployer > Gérer les déploiements)
+const LIEN_SCRIPT = 'https://script.google.com/macros/s/AKfycbyz-XAF4PKbREHEte5xqJBS-8h9DIMTVLiOJ0v-wuZiJQvbWgusWKSm3Je14SG4V803tw/exec';
+// Le code saisi est gardé sur l'appareil de l'utilisateur.
+const memoire = {
+  lire() { try { return localStorage.getItem('trombinoscope-code') || ''; } catch (e) { return ''; } },
+  garder(c) { try { c ? localStorage.setItem('trombinoscope-code', c) : localStorage.removeItem('trombinoscope-code'); } catch (e) { /* stockage refusé par le navigateur */ } }
+};
+// Les photos déjà vues sont gardées sur l'appareil, pour s'afficher tout de suite à la visite suivante.
+const photosGardees = {
+  cle: l => 'trombinoscope-photo-' + l.version,
+  lire(l) { try { return l.version ? localStorage.getItem(this.cle(l)) : null; } catch (e) { return null; } },
+  garder(l, image) { try { if (l.version) localStorage.setItem(this.cle(l), image); } catch (e) { /* mémoire pleine ou refusée */ } },
+  // Efface les photos remplacées ou retirées (toutes si la liste est vide).
+  nettoyer(liste) {
+    try {
+      const utiles = new Set(liste.filter(l => l.version).map(this.cle));
+      Object.keys(localStorage).filter(k => k.startsWith('trombinoscope-photo-') && !utiles.has(k)).forEach(k => localStorage.removeItem(k));
+    } catch (e) { /* stockage refusé par le navigateur */ }
+  }
+};
+let verrouille = false, demandee = null;
+let code = memoire.lire(), liste = [], categorie = '', categorisation = '', genre = '', annee = '', photosPretes = Promise.resolve(), ouverte = null;
+
+// Appelle le script de la feuille Google. Sans lui (aperçu), utilise window.APERCU.
+function serveur(fonction, ...args) {
+  if (window.APERCU) return Promise.resolve(window.APERCU[fonction](...args));
+  if (!(window.google && google.script)) {
+    return fetch(LIEN_SCRIPT, { method: 'POST', body: JSON.stringify({ fonction, args }) })
+      .then(r => r.json())
+      .then(r => { if (r.erreur) throw new Error(r.erreur); return r.resultat; });
+  }
+  return new Promise((ok, non) => google.script.run.withSuccessHandler(ok).withFailureHandler(non)[fonction](...args));
+}
+
+function couleur(nom, nomTexte, valeur) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(valeur || '');
+  if (!m) return;
+  const lin = [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  const lum = .2126 * lin[0] + .7152 * lin[1] + .0722 * lin[2];
+  document.documentElement.style.setProperty(nom, '#' + m[1]);
+  document.documentElement.style.setProperty(nomTexte, lum > .36 ? '#1b1b1b' : '#ffffff'); // texte toujours lisible
+}
+
+async function demarrer() {
+  $('etat').hidden = false;
+  $('etat').textContent = 'Chargement…';
+  try {
+    const d = await serveur('chargerTrombinoscope', code);
+    $('titre').textContent = document.title = d.titre || 'Trombinoscope';
+    $('sous').textContent = d.sousTitre || '';
+    couleur('--c', '--sur', d.couleur);
+    couleur('--a', '--sura', d.accent);
+    verrouille = !!d.verrou;
+    annee = d.annee || '';
+    if (!verrouille) memoire.garder(code);
+    else if (d.erreur) { code = ''; memoire.garder(''); photosGardees.nettoyer([]); }
+    liste = d.licencies.sort((a, b) => (a.nom + ' ' + a.prenom).localeCompare(b.nom + ' ' + b.prenom, 'fr'));
+    construire();
+    $('outils').hidden = false;
+    filtrer();
+    if (!verrouille) photosPretes = chargerPhotos();
+    return d;
+  } catch (e) {
+    $('etat').textContent = 'Le trombinoscope n\'a pas pu être chargé. Rechargez la page dans un instant.';
+    console.error(e);
+  }
+}
+
+function construire() {
+  $('grille').replaceChildren(...liste.map(l => {
+    const el = (balise, classe, texte) => { const n = document.createElement(balise); n.className = classe; n.textContent = texte || ''; return n; };
+    const carte = el('li', 'carte'), infos = el('div', 'infos');
+    l.cadre = el('div', 'photo', (l.prenom[0] || '') + l.nom[0]);
+    l.cadre.setAttribute('aria-hidden', 'true');
+    infos.append(el('span', 'nom', l.nom), el('span', 'prenom', l.prenom), el('span', 'cat', l.categorie));
+    const bouton = el('button', 'ouvrir');
+    bouton.type = 'button';
+    bouton.setAttribute('aria-label', 'Voir la fiche de ' + l.prenom + ' ' + l.nom);
+    bouton.onclick = () => ouvrirFiche(l);
+    carte.append(l.cadre, infos, bouton);
+    l.carte = carte;
+    l.cle = simple(l.nom + ' ' + l.prenom);
+    return carte;
+  }));
+  const cats = [...new Set(liste.map(l => l.categorie).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+  $('filtres').hidden = !cats.length;
+  $('filtres').replaceChildren(...['', ...cats].map(c => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = c || 'Tous';
+    b.setAttribute('aria-pressed', c === categorie);
+    b.onclick = () => {
+      categorie = c;
+      [...$('filtres').children].forEach(x => x.setAttribute('aria-pressed', x === b));
+      filtrer();
+    };
+    return b;
+  }));
+  construireCategorisation();
+}
+
+function construireCategorisation() {
+  const codes = [...new Set(liste.map(l => l.categorisation).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+  if (!codes.includes(categorisation)) categorisation = '';
+  $('categorisation').hidden = !codes.length;
+  $('categorisation').replaceChildren(...['', ...codes].map(c => new Option(c || 'Catégorisation : toutes', c, false, c === categorisation)));
+  $('genres').hidden = !liste.some(l => l.sexe);
+  $('pdf').hidden = verrouille;
+  $('filtres2').hidden = verrouille;
+}
+
+// Un second clic sur « Masculin » ou « Féminin » retire le filtre.
+function choisirGenre(g) {
+  genre = genre === g ? '' : g;
+  $('genres').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.genre === genre));
+  filtrer();
+}
+
+/* ---------- Extraction PDF ---------- */
+// Bibliothèque jsPDF, chargée au premier clic seulement ; son contenu est vérifié par empreinte.
+const JSPDF = ['https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js', 'https://unpkg.com/jspdf@4.2.1/dist/jspdf.umd.min.js'];
+const JSPDF_EMPREINTE = 'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3';
+
+async function chargerJsPDF() {
+  for (const source of JSPDF) {
+    if (window.jspdf) break;
+    await new Promise(fini => {
+      const s = document.createElement('script');
+      s.src = source;
+      s.integrity = JSPDF_EMPREINTE;
+      s.crossOrigin = 'anonymous';
+      s.onload = s.onerror = fini;
+      document.head.append(s);
+    });
+  }
+  if (!window.jspdf) throw new Error('jsPDF indisponible');
+  return window.jspdf.jsPDF;
+}
+
+// Recadre une image comme sur la page et la convertit en JPEG.
+function imageJpeg(img, l, h, fond, remplir) {
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  c.width = l; c.height = h;
+  x.fillStyle = fond;
+  x.fillRect(0, 0, l, h);
+  const e = (remplir ? Math.max : Math.min)(l / img.naturalWidth, h / img.naturalHeight);
+  const il = img.naturalWidth * e, ih = img.naturalHeight * e;
+  x.drawImage(img, (l - il) / 2, (h - ih) * (remplir ? .3 : .5), il, ih);
+  return c.toDataURL('image/jpeg', .88);
+}
+
+async function extrairePdf() {
+  const bouton = $('pdf');
+  bouton.disabled = true;
+  bouton.textContent = 'Préparation…';
+  $('pdfErreur').hidden = true;
+  try {
+    const [jsPDF] = await Promise.all([chargerJsPDF(), photosPretes]);
+    const joueurs = liste.filter(l => !l.carte.hidden); // les filtres affichés s'appliquent
+    const style = getComputedStyle(document.documentElement), v = n => style.getPropertyValue(n).trim();
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const L = 210, H = 297, M = 10, ECART = 6, LARG = (L - 2 * M - ECART) / 2, HAUT = 43;
+    const ecrire = (texte, x, y, taille, max, gras, couleurTexte) => {
+      doc.setFont('helvetica', gras ? 'bold' : 'normal');
+      doc.setFontSize(taille);
+      const large = doc.getTextWidth(texte);
+      if (large > max) doc.setFontSize(taille * max / large);
+      doc.setTextColor(couleurTexte);
+      doc.text(texte, x, y);
+    };
+    // En-tête du club, sur la première page seulement
+    doc.setFillColor(v('--c'));
+    doc.rect(0, 0, L, 38, 'F');
+    doc.setFillColor(v('--a'));
+    doc.rect(0, 38, L, 1.4, 'F');
+    const logo = document.querySelector('.logo');
+    if (logo.naturalWidth) doc.addImage(imageJpeg(logo, 360, 360, v('--c')), 'JPEG', M, 4, 30, 30);
+    ecrire($('titre').textContent, M + 36, 18, 24, L - 2 * M - 36, true, v('--sur'));
+    ecrire($('sous').textContent, M + 36, 26, 12, L - 2 * M - 36, false, v('--sur'));
+    if (annee) ecrire('Année en cours : ' + annee, M + 36, 32, 10, L - 2 * M - 36, false, v('--sur'));
+
+    let y = 45, colonne = 0;
+    joueurs.forEach(l => {
+      if (y + HAUT > H - 12) { doc.addPage(); y = 12; }
+      const x = M + colonne * (LARG + ECART), tx = x + 32, tl = LARG - 34, f = l.fiche || {};
+      doc.setDrawColor(v('--bord'));
+      doc.setLineWidth(.25);
+      doc.roundedRect(x, y, LARG, HAUT - 3, 2, 2, 'S');
+      const img = l.cadre.querySelector('img');
+      if (img) doc.addImage(imageJpeg(img, 312, 390, '#ffffff', true), 'JPEG', x + 2, y + 2, 28, 35);
+      else {
+        doc.setFillColor('#F0E8E6');
+        doc.rect(x + 2, y + 2, 28, 35, 'F');
+        ecrire('Sans photo', x + 9, y + 20, 7.5, 24, false, v('--doux'));
+      }
+      ecrire(l.nom, tx, y + 5.8, 10.5, tl, true, v('--texte'));
+      ecrire(l.prenom, tx, y + 10, 10, tl, false, v('--texte'));
+      [['Né(e) le', f.naissance], ['Licence', f.licence], ['Catégorie', l.categorie], ['Catégorisation', l.categorisation],
+       ['Tél.', f.telephone], ['Mail', f.mail], ['Année de reprise', f.reprise]].forEach(([nom, valeur], i) => {
+        const ly = y + 14.6 + i * 3.75;
+        ecrire(nom + ' :', tx, ly, 7.5, tl, false, v('--doux'));
+        const deja = doc.getTextWidth(nom + ' : ');
+        ecrire(valeur || '-', tx + deja, ly, 7.5, tl - deja, false, v('--texte'));
+      });
+      colonne = 1 - colonne;
+      if (!colonne) y += HAUT;
+    });
+    const pages = doc.getNumberOfPages();
+    for (let p = 1; p <= pages; p++) {
+      doc.setPage(p);
+      ecrire('Page ' + p + ' sur ' + pages, L - M - 20, H - 6, 8, 20, false, v('--doux'));
+    }
+    doc.save(simple($('titre').textContent).replace(/ /g, '-') + '.pdf');
+  } catch (e) {
+    $('pdfErreur').hidden = false;
+    console.error(e);
+  }
+  bouton.disabled = false;
+  bouton.textContent = 'Extraction PDF';
+}
+
+function demanderCode(l) {
+  demandee = l;
+  $('code').value = '';
+  $('faux').hidden = true;
+  $('acces').showModal();
+  $('code').focus();
+}
+
+async function ouvrirFiche(l) {
+  if (verrouille) return demanderCode(l);
+  ouverte = l;
+  $('ficheNom').textContent = l.prenom + ' ' + l.nom;
+  $('fichePhoto').replaceChildren(...[...l.cadre.childNodes].map(n => n.cloneNode(true)));
+  $('ficheInfos').replaceChildren();
+  $('ficheEtat').hidden = false;
+  $('ficheEtat').textContent = 'Chargement…';
+  if (!$('fiche').open) $('fiche').showModal();
+  try {
+    const f = l.fiche || await serveur('chargerFiche', code, l.nom, l.prenom);
+    if (ouverte !== l) return; // une autre fiche a été ouverte entre-temps
+    if (f.codeRequis) {
+      $('ficheEtat').textContent = "Pour afficher les fiches, saisissez un code d'accès dans l'onglet Réglages de la feuille Google, puis rechargez la page.";
+      return;
+    }
+    $('ficheEtat').hidden = true;
+    const lien = (href, texte) => { const a = document.createElement('a'); a.href = href; a.textContent = texte; return a; };
+    const tels = f.telephone.split('/').map(t => t.trim()).filter(Boolean);
+    [['Date de naissance', [f.naissance]], ['N° de licence', [f.licence]], ['Catégorie', [f.categorie]], ['Catégorisation', [f.categorisation]],
+     ['Téléphone', tels.map(t => lien('tel:' + t.replace(/[^+\d]/g, ''), t))],
+     ['Mail', f.mail ? [lien('mailto:' + f.mail, f.mail)] : []], ['Année de reprise', [f.reprise]]].forEach(([nom, valeurs]) => {
+      const bloc = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = nom;
+      dd.append(...(valeurs.filter(Boolean).length ? valeurs : ['Non renseigné']));
+      bloc.append(dt, dd);
+      $('ficheInfos').append(bloc);
+    });
+  } catch (e) {
+    if (ouverte === l) $('ficheEtat').textContent = "La fiche n'a pas pu être chargée. Fermez-la et réessayez.";
+    console.error(e);
+  }
+}
+
+function filtrer() {
+  const mots = simple($('q').value).split(' ').filter(Boolean);
+  let n = 0;
+  liste.forEach(l => {
+    const vu = (!categorie || l.categorie === categorie) && (!categorisation || l.categorisation === categorisation) && (!genre || l.sexe === genre) && mots.every(m => l.cle.includes(m));
+    l.carte.hidden = !vu;
+    if (vu) n++;
+  });
+  $('vider').hidden = !$('q').value;
+  $('etat').textContent = n ? n + (n > 1 ? ' licenciés' : ' licencié') : 'Aucun licencié ne correspond à cette recherche.';
+}
+
+async function chargerPhotos() {
+  const affichees = [];
+  const poser = (l, source) => {
+    const img = new Image();
+    img.alt = '';
+    affichees.push(new Promise(fini => { img.addEventListener('load', fini); img.onerror = fini; }));
+    img.onload = () => {
+      l.cadre.replaceChildren(img);
+      if (ouverte === l) $('fichePhoto').replaceChildren(img.cloneNode());
+    };
+    img.src = source;
+  };
+  photosGardees.nettoyer(liste);
+  const aCharger = liste.filter(l => {
+    const gardee = l.photo && photosGardees.lire(l);
+    if (gardee) poser(l, gardee);
+    return l.photo && !gardee;
+  });
+  const noms = [...new Set(aCharger.map(l => l.photo))], lots = [];
+  while (noms.length) lots.push(noms.splice(0, 20));
+  const ouvrier = async () => {
+    for (let lot; (lot = lots.shift());) {
+      try {
+        const photos = await serveur('chargerPhotos', code, lot);
+        aCharger.forEach(l => {
+          if (!photos[l.photo]) return;
+          poser(l, photos[l.photo]);
+          photosGardees.garder(l, photos[l.photo]);
+        });
+      } catch (e) { console.error(e); }
+    }
+  };
+  await Promise.all([1, 2, 3, 4, 5, 6].map(ouvrier));
+  await Promise.all(affichees);
+}
+
+$('q').oninput = filtrer;
+$('vider').onclick = () => { $('q').value = ''; filtrer(); $('q').focus(); };
+$('verrou').onsubmit = async e => {
+  e.preventDefault();
+  if ($('entrer').disabled) return;
+  const l = demandee;
+  $('entrer').disabled = true;
+  $('entrer').textContent = 'Vérification…';
+  $('faux').hidden = true;
+  code = $('code').value.trim();
+  const d = await demarrer();
+  $('entrer').disabled = false;
+  $('entrer').textContent = 'Entrer';
+  if (d && !d.verrou) {
+    const ouvrir = $('acces').open;
+    $('acces').close();
+    const joueur = ouvrir && l && liste.find(x => x.nom === l.nom && x.prenom === l.prenom);
+    if (joueur) ouvrirFiche(joueur);
+    return;
+  }
+  $('faux').textContent = !d ? "Le code n'a pas pu être vérifié. Réessayez dans un instant."
+    : d.codeAbsent ? "Le club n'a pas encore défini de code." : "Ce code n'est pas le bon.";
+  $('faux').hidden = false;
+  $('code').select();
+};
+$('categorisation').onchange = e => { categorisation = e.target.value; filtrer(); };
+$('genres').onclick = e => { if (e.target.dataset.genre) choisirGenre(e.target.dataset.genre); };
+$('pdf').onclick = extrairePdf;
+$('annuler').onclick = () => $('acces').close();
+$('fermer').onclick = () => $('fiche').close();
+$('fiche').onclick = e => { if (e.target === $('fiche')) $('fiche').close(); }; // clic en dehors
+$('fiche').onclose = () => { ouverte = null; };
+demarrer();
+</script>
+</body>
+</html>
